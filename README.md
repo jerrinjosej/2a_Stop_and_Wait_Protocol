@@ -11,33 +11,49 @@ To write a python program to perform stop and wait protocol
 ## PROGRAM
 Client:
 ~~~
-import socket 
-s=socket.socket() 
-s.bind(('localhost',9000)) 
-s.listen(5) 
-c,addr=s.accept() 
-while True: 
-    i=input("Enter a data: ") 
-    c.send(i.encode()) 
-    ack=c.recv(1024).decode() 
-    if ack: 
-        print(ack) 
-        continue 
-    else: 
-        c.close() 
+import socket
+
+s = socket.socket()
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+s.bind(('localhost', 8001))
+s.listen(5)
+
+c, addr = s.accept()
+while True:
+    i = input("Enter a sequence number: ")
+    if not i:
+        continue
+    if i.lower() == 'exit':
         break
+    c.send(i.encode())
+    ack = c.recv(1024).decode()
+    if ack:
+        print(ack)
+    else:
+        break
+
+c.close()
+s.close()
 ~~~
 Server:
 ~~~
-import socket 
-s=socket.socket() 
-s.connect(('localhost',8000)) 
-while True: 
-    print(s.recv(1024).decode()) 
+import socket
+
+s = socket.socket()
+s.connect(('localhost', 8001))
+
+while True:
+    data = s.recv(1024).decode()
+    if not data:
+        break
+    print(data)
     s.send("Acknowledgement Recived".encode())
+
+s.close()
 ~~~
 ## OUTPUT
-<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/3bcf4738-8114-4f58-90db-68998eb76bb3" />
+<img width="1881" height="1067" alt="image" src="https://github.com/user-attachments/assets/7ebf6df5-d07e-4690-a2f3-1a964a1659b9" />
+
 
 ## RESULT
 Thus, python program to perform stop and wait protocol was successfully executed.
